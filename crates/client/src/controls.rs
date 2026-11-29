@@ -1,14 +1,13 @@
 use bevy::input::mouse::AccumulatedMouseScroll;
 use bevy::prelude::*;
 
-use crate::config::CAMERA_SPEED;
+use common::config::CAMERA_SPEED;
 
 pub fn move_camera(
     mut camera: Single<&mut Transform, With<Camera2d>>,
     keyboard: Res<ButtonInput<KeyCode>>,
     time: Res<Time>,
 ) {
-
     let mut direction = Vec2::ZERO;
 
     if keyboard.pressed(KeyCode::KeyW) || keyboard.pressed(KeyCode::ArrowUp) {
@@ -30,7 +29,6 @@ pub fn move_camera(
     camera.translation +=
         (direction.normalize_or_zero() * CAMERA_SPEED * time.delta_secs()).extend(0.0);
 }
-
 
 pub fn zoom_camera(
     mut camera: Single<&mut Projection, With<Camera2d>>,

@@ -2181,7 +2181,10 @@ dependencies = [
 name = "client"
 version = "0.1.0"
 dependencies = [
+ "bevy",
  "common",
+ "noise",
+ "rand 0.10.4",
 ]
 
 [[package]]
@@ -2223,6 +2226,8 @@ name = "common"
 version = "0.1.0"
 dependencies = [
  "bevy",
+ "noise",
+ "rand 0.10.4",
 ]
 
 [[package]]

@@ -2,11 +2,21 @@ use bevy::prelude::*;
 use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
 
 use crate::config::OBJECT_PERLIN_LIMIT;
-use crate::object_components::{Position, WorldObject};
 use crate::settings::GameSettings;
-use crate::world_map::Tile;
+use crate::world::object_components::{ObjectPosition, WorldObject};
+use crate::world::world_map::{FERTILE_SOIL, FOREST, Tile};
 
-use crate::{config::PERLIN_SCALE, world_map::WorldMap};
+use crate::{config::PERLIN_SCALE, world::world_map::WorldMap};
+
+fn get_object(tile: Tile) -> Option<WorldObject> {
+    if FOREST.contains(&tile) {
+        Some(WorldObject::Tree)
+    } else if FERTILE_SOIL.contains(&tile) {
+        Some(WorldObject::Bush)
+    } else {
+        None
+    }
+}
 
 pub fn generate_world(
     mut world: ResMut<WorldMap>,
@@ -28,17 +38,13 @@ pub fn generate_world(
             let value = terrain_noise.get(coords);
             let tile = (value * Tile::MAX as f64) as Tile;
 
-            let object = match tile {
-                20..40 => Some(WorldObject::Tree),
-                40..55 => Some(WorldObject::Bush),
-                _ => None,
-            };
+            let object = get_object(tile);
 
             if let Some(object) = object {
                 let object_value = object_noise.get(coords);
 
                 if object_value > OBJECT_PERLIN_LIMIT {
-                    commands.spawn((Position { x, y }, object));
+                    commands.spawn((ObjectPosition { x, y }, object));
                 }
             }
 
