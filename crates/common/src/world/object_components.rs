@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
 #[derive(Component)]
-pub struct ObjectPosition {
+pub struct Position {
     pub x: usize,
     pub y: usize,
 }

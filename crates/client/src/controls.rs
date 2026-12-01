@@ -39,5 +39,5 @@ pub fn zoom_camera(
     };
 
     projection.scale *= 1.0 - scroll.delta.y * 0.1;
-    projection.scale = projection.scale.clamp(0.2, 10.0);
+    projection.scale = projection.scale.clamp(0.5, 10.0);
 }

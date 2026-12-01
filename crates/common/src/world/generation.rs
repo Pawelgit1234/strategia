@@ -3,7 +3,7 @@ use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
 
 use crate::config::OBJECT_PERLIN_LIMIT;
 use crate::settings::GameSettings;
-use crate::world::object_components::{ObjectPosition, WorldObject};
+use crate::world::object_components::{Position, WorldObject};
 use crate::world::world_map::{FERTILE_SOIL, FOREST, Tile};
 
 use crate::{config::PERLIN_SCALE, world::world_map::WorldMap};
@@ -44,7 +44,7 @@ pub fn generate_world(
                 let object_value = object_noise.get(coords);
 
                 if object_value > OBJECT_PERLIN_LIMIT {
-                    commands.spawn((ObjectPosition { x, y }, object));
+                    commands.spawn((Position { x, y }, object));
                 }
             }
 

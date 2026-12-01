@@ -2,13 +2,11 @@ use crate::palette::{
     BLACK, BLUE, DARK_BLUE, DARK_GRAY, DARK_GREEN, GRAY, GREEN, LIGHT_BLUE, LIGHT_GREEN, WHITE,
     YELLOW,
 };
-use bevy::prelude::*;
+use bevy::{asset::RenderAssetUsages, prelude::*, render::render_resource::Extent3d};
 use common::{
-    config::{BRIGHTNESS_FACTOR, PERLIN_SCALE, TILE_SIZE},
-    settings::GameSettings,
-    world::{
+    config::{BRIGHTNESS_FACTOR, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE}, settings::GameSettings, world::{
         object_atlas::ObjectAtlases,
-        object_components::{ObjectPosition, WorldObject},
+        object_components::{Position, WorldObject},
         world_map::{
             DEEP_WATER, FERTILE_SOIL, FOREST, MEDIUM_WATER, MOUNTAIN, ROCK, SAND, SHALLOW_WATER,
             SNOW_PEAK, SOIL, Tile,
@@ -19,10 +17,6 @@ use common::{
 use noise::{NoiseFn, Worley};
 
 use common::world::world_map::WorldMap;
-
-// TODO: trees and bushes on ferile land
-// TODO: debug text on side in monocraft
-// TODO: optimize => to much entities => make one picture instead of tousands of sprites
 
 pub fn render_setup(mut commands: Commands) {
     commands.spawn(Camera2d);
@@ -66,33 +60,63 @@ fn get_terrain_color(tile: Tile) -> u32 {
     }
 }
 
-pub fn render_world(mut commands: Commands, world: Res<WorldMap>, settings: Res<GameSettings>) {
+pub fn render_world(
+    mut commands: Commands,
+    world: Res<WorldMap>,
+    settings: Res<GameSettings>,
+    mut images: ResMut<Assets<Image>>,
+) {
     let overlay = Worley::new(settings.seed);
 
-    for y in 0..world.height {
+    let mut image_data = Vec::with_capacity(world.width * world.height * 4);
+
+    for y in (0..world.height).rev() {
         for x in 0..world.width {
             let Some(tile) = world.get(x, y) else {
+                image_data.extend_from_slice(&[0, 0, 0, 0]);
                 continue;
             };
 
             let base_color = get_terrain_color(tile);
             let color = worley_color(&overlay, base_color, x, y);
 
-            commands.spawn((
-                Sprite {
-                    color,
-                    custom_size: Some(Vec2::splat(TILE_SIZE)),
-                    ..default()
-                },
-                Transform::from_xyz(x as f32 * TILE_SIZE, y as f32 * TILE_SIZE, 0.0),
-            ));
+            image_data.extend_from_slice(&color.to_srgba().to_u8_array());
         }
     }
+
+    let image = Image::new(
+        Extent3d {
+            width: world.width as u32,
+            height: world.height as u32,
+            depth_or_array_layers: 1,
+        },
+        bevy::render::render_resource::TextureDimension::D2,
+        image_data,
+        bevy::render::render_resource::TextureFormat::Rgba8UnormSrgb,
+        RenderAssetUsages::MAIN_WORLD | RenderAssetUsages::RENDER_WORLD,
+    );
+
+    let image_handle = images.add(image);
+    commands.spawn((
+        Sprite {
+            image: image_handle,
+            custom_size: Some(Vec2::new(
+                world.width as f32 * TILE_SIZE,
+                world. height as f32 * TILE_SIZE,
+            )),
+            ..default()
+        },
+        Transform::from_xyz(
+            (world.width as f32 - 1.0) * TILE_SIZE / 2.0,
+            (world.height as f32 - 1.0) * TILE_SIZE / 2.0,
+            0.0,
+        ),
+    ));
 }
 
 pub fn render_objects(
     mut commands: Commands,
-    query: Query<(&ObjectPosition, &WorldObject)>,
+    query: Query<(&Position, &WorldObject)>,
     atlases: Res<ObjectAtlases>,
 ) {
     for (position, object) in &query {
@@ -116,6 +140,7 @@ pub fn render_objects(
             Sprite {
                 image,
                 texture_atlas: Some(TextureAtlas { layout, index }),
+                custom_size: Some(Vec2::splat(OBJECT_SIZE)),
                 ..default()
             },
             Transform::from_xyz(
