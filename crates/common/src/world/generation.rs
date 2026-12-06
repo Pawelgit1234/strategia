@@ -3,16 +3,18 @@ use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
 
 use crate::config::OBJECT_PERLIN_LIMIT;
 use crate::settings::GameSettings;
-use crate::world::object_components::{Position, WorldObject};
-use crate::world::world_map::{FERTILE_SOIL, FOREST, Tile};
+use crate::world::components::{Object, Position};
+use crate::world::world_map::{FERTILE_SOIL, FOREST, MOUNTAIN, ROCK, Tile};
 
 use crate::{config::PERLIN_SCALE, world::world_map::WorldMap};
 
-fn get_object(tile: Tile) -> Option<WorldObject> {
+fn get_object(tile: Tile) -> Option<Object> {
     if FOREST.contains(&tile) {
-        Some(WorldObject::Tree)
+        Some(Object::Tree)
     } else if FERTILE_SOIL.contains(&tile) {
-        Some(WorldObject::Bush)
+        Some(Object::Bush)
+    } else if ROCK.contains(&tile) || MOUNTAIN.contains(&tile) {
+        Some(Object::Stone)
     } else {
         None
     }

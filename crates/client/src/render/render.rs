@@ -1,12 +1,16 @@
-use crate::palette::{
-    BLACK, BLUE, DARK_BLUE, DARK_GRAY, DARK_GREEN, GRAY, GREEN, LIGHT_BLUE, LIGHT_GREEN, WHITE,
-    YELLOW,
+use crate::{
+    palette::{
+        BLACK, BLUE, DARK_BLUE, DARK_GRAY, DARK_GREEN, GRAY, GREEN, LIGHT_BLUE, LIGHT_GREEN, WHITE,
+        YELLOW,
+    },
+    render::atlas::ObjectAtlases,
 };
 use bevy::{asset::RenderAssetUsages, prelude::*, render::render_resource::Extent3d};
 use common::{
-    config::{BRIGHTNESS_FACTOR, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE}, settings::GameSettings, world::{
-        object_atlas::ObjectAtlases,
-        object_components::{Position, WorldObject},
+    config::{BRIGHTNESS_FACTOR, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE},
+    settings::GameSettings,
+    world::{
+        components::{Object, Position},
         world_map::{
             DEEP_WATER, FERTILE_SOIL, FOREST, MEDIUM_WATER, MOUNTAIN, ROCK, SAND, SHALLOW_WATER,
             SNOW_PEAK, SOIL, Tile,
@@ -102,7 +106,7 @@ pub fn render_world(
             image: image_handle,
             custom_size: Some(Vec2::new(
                 world.width as f32 * TILE_SIZE,
-                world. height as f32 * TILE_SIZE,
+                world.height as f32 * TILE_SIZE,
             )),
             ..default()
         },
@@ -116,20 +120,26 @@ pub fn render_world(
 
 pub fn render_objects(
     mut commands: Commands,
-    query: Query<(&Position, &WorldObject)>,
+    query: Query<(&Position, &Object)>,
     atlases: Res<ObjectAtlases>,
 ) {
     for (position, object) in &query {
         let (image, layout, count) = match object {
-            WorldObject::Tree => (
+            Object::Tree => (
                 atlases.trees_image.clone(),
                 atlases.trees_layout.clone(),
                 16,
             ),
 
-            WorldObject::Bush => (
+            Object::Bush => (
                 atlases.bushes_image.clone(),
                 atlases.bushes_layout.clone(),
+                16,
+            ),
+
+            Object::Stone => (
+                atlases.stones_image.clone(),
+                atlases.stones_layout.clone(),
                 16,
             ),
         };
@@ -146,7 +156,7 @@ pub fn render_objects(
             Transform::from_xyz(
                 position.x as f32 * TILE_SIZE,
                 position.y as f32 * TILE_SIZE,
-                position.y as f32 * 0.001,
+                (-(position.y as f32) * 0.001) + 1.0, // inverted
             ),
         ));
     }

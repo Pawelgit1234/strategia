@@ -1,5 +1,13 @@
-use bevy::{diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin}, prelude::*};
-use common::{settings::GameSettings, world::{object_components::WorldObject, world_map::WorldMap}};
+use bevy::{
+    diagnostic::{DiagnosticsStore, FrameTimeDiagnosticsPlugin},
+    prelude::*,
+};
+use common::{
+    settings::GameSettings,
+    world::{components::Object, world_map::WorldMap},
+};
+
+use crate::controls::world::Hovered;
 
 #[derive(Component)]
 pub struct DebugText;
@@ -25,10 +33,11 @@ pub fn setup_debug_ui(mut commands: Commands) {
 pub fn update_debug_ui(
     mut text_query: Query<&mut Text, With<DebugText>>,
     camera_query: Query<(&Transform, &Projection), With<Camera2d>>,
-    object_query: Query<&WorldObject>,
+    object_query: Query<&Object>,
     settings: Res<GameSettings>,
     world: Res<WorldMap>,
     diagnostics: Res<DiagnosticsStore>,
+    hover: Res<Hovered>,
 ) {
     let Ok(mut text) = text_query.single_mut() else {
         return;
@@ -49,19 +58,24 @@ pub fn update_debug_ui(
     // Objects
     let mut trees = 0;
     let mut bushes = 0;
+    let mut stones = 0;
 
     for object in &object_query {
         match object {
-            WorldObject::Tree => trees += 1,
-            WorldObject::Bush => bushes += 1,
+            Object::Tree => trees += 1,
+            Object::Bush => bushes += 1,
+            Object::Stone => stones += 1,
         }
     }
 
-    let total_objects = trees + bushes;
+    let total_objects = trees + bushes + stones;
 
     // FPS
 
-    let fps = diagnostics.get(&FrameTimeDiagnosticsPlugin::FPS).and_then(|diagnostic| diagnostic.smoothed()).unwrap_or(0.0);
+    let fps = diagnostics
+        .get(&FrameTimeDiagnosticsPlugin::FPS)
+        .and_then(|diagnostic| diagnostic.smoothed())
+        .unwrap_or(0.0);
 
     text.0 = format!(
         "=== DEBUG ===\n\
@@ -78,7 +92,12 @@ pub fn update_debug_ui(
         [Objects]\n\
         Total: {}\n\
         Trees: {}\n\
-        Bushes: {}",
+        Bushes: {}\n\
+        Stones: {}\n\
+        \n\
+        [Hover]\n\
+        Tile: {:?}\n\
+        Object: {:?}\n",
         fps,
         camera_position.x,
         camera_position.y,
@@ -89,5 +108,8 @@ pub fn update_debug_ui(
         total_objects,
         trees,
         bushes,
+        stones,
+        hover.tile,
+        hover.entity,
     );
 }

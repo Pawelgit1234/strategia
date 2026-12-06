@@ -1,23 +1,25 @@
 use bevy::diagnostic::FrameTimeDiagnosticsPlugin;
 use bevy::prelude::*;
 
-mod controls;
 mod palette;
 mod render {
+    pub mod atlas;
     pub mod debug;
+    pub mod hover;
+    pub mod plugin;
     pub mod render;
 }
-
-use crate::controls::{move_camera, zoom_camera};
-use crate::render::{
-    render::{render_objects, render_setup, render_world},
-    debug::{setup_debug_ui, update_debug_ui}
-};
+mod controls {
+    pub mod camera;
+    pub mod plugin;
+    pub mod world;
+}
 
 use common::settings::GameSettings;
-use common::world::{
-    generation::generate_world, object_atlas::load_object_atlases, world_map::WorldMap,
-};
+use common::world::{generation::generate_world, world_map::WorldMap};
+
+use crate::controls::plugin::ControlsPlugin;
+use crate::render::plugin::RenderPlugin;
 
 fn main() {
     App::new()
@@ -30,10 +32,9 @@ fn main() {
                 .set(ImagePlugin::default_nearest()),
         )
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
+        .add_plugins((ControlsPlugin, RenderPlugin))
         .insert_resource(WorldMap::new(500, 500))
         .insert_resource(GameSettings::new(rand::random()))
-        .add_systems(Startup, (load_object_atlases, render_setup, generate_world, setup_debug_ui))
-        .add_systems(PostStartup, (render_world, render_objects))
-        .add_systems(Update, (move_camera, zoom_camera, update_debug_ui))
+        .add_systems(Startup, generate_world)
         .run();
 }
