@@ -1,5 +1,5 @@
 pub mod config;
-pub mod settings;
+pub mod game_settings;
 
 pub mod world {
     pub mod components;
@@ -8,5 +8,8 @@ pub mod world {
 }
 
 pub mod settlement {
-    pub mod components;
+    pub mod building;
+    pub mod resources;
+    pub mod tribe;
+    pub mod villager;
 }

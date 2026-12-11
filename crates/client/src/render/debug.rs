@@ -3,11 +3,11 @@ use bevy::{
     prelude::*,
 };
 use common::{
-    settings::GameSettings,
+    game_settings::GameSettings,
     world::{components::Object, world_map::WorldMap},
 };
 
-use crate::controls::world::Hovered;
+use crate::controls::interaction::InteractionState;
 
 #[derive(Component)]
 pub struct DebugText;
@@ -37,7 +37,7 @@ pub fn update_debug_ui(
     settings: Res<GameSettings>,
     world: Res<WorldMap>,
     diagnostics: Res<DiagnosticsStore>,
-    hover: Res<Hovered>,
+    state: Res<InteractionState>,
 ) {
     let Ok(mut text) = text_query.single_mut() else {
         return;
@@ -82,7 +82,7 @@ pub fn update_debug_ui(
         FPS: {:.1}\n\
         \n\
         [Camera]\n\
-        Position: ({:.1}, {:.1})\n\
+        Position: ({:?})\n\
         Zoom: {:.2}\n\
         \n\
         [World]\n\
@@ -95,12 +95,10 @@ pub fn update_debug_ui(
         Bushes: {}\n\
         Stones: {}\n\
         \n\
-        [Hover]\n\
-        Tile: {:?}\n\
-        Object: {:?}\n",
+        [State]\n\
+        {:#?}\n",
         fps,
-        camera_position.x,
-        camera_position.y,
+        camera_position,
         zoom,
         world.width,
         world.height,
@@ -109,7 +107,6 @@ pub fn update_debug_ui(
         trees,
         bushes,
         stones,
-        hover.tile,
-        hover.entity,
+        state,
     );
 }

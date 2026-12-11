@@ -1,7 +1,13 @@
 use bevy::prelude::*;
 
 use crate::render::{
-    atlas::load_object_atlases, debug::{setup_debug_ui, update_debug_ui}, hover::{setup_hover_highlights, update_object_highlight, update_tile_highlight}, render::{render_objects, render_setup, render_world},
+    atlas::load_object_atlases,
+    debug::{setup_debug_ui, update_debug_ui},
+    highlight::{
+        setup_highlights, update_hover_highlight, update_pressing_highlight,
+        update_selection_highlight,
+    },
+    render::{render_buildings, render_objects, render_world, setup_render},
 };
 
 pub struct RenderPlugin;
@@ -12,12 +18,22 @@ impl Plugin for RenderPlugin {
             Startup,
             (
                 load_object_atlases,
-                render_setup,
+                setup_render,
                 setup_debug_ui,
-                setup_hover_highlights,
+                setup_highlights,
             ),
         )
-        .add_systems(PostStartup, (render_world, render_objects))
-        .add_systems(Update, (update_debug_ui, update_tile_highlight, update_object_highlight));
+        .add_systems(PostStartup, render_world)
+        .add_systems(
+            Update,
+            (
+                update_debug_ui,
+                update_hover_highlight,
+                update_selection_highlight,
+                update_pressing_highlight,
+                render_objects,
+                render_buildings,
+            ),
+        );
     }
 }

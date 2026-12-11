@@ -4,19 +4,30 @@ use common::{
     world::{components::Position, world_map::WorldMap},
 };
 
-#[derive(Resource, Default)]
-pub struct Hovered {
-    pub tile: Option<Position>,
-    pub entity: Option<Entity>,
+#[derive(Resource, Default, Debug)]
+pub struct InteractionState {
+    pub hovered: Option<InteractionTarget>,
+
+    pub selected: Option<InteractionTarget>,
+
+    /// only tiles can be pressed
+    pub pressed: Option<Position>,
 }
 
-impl Hovered {
+impl InteractionState {
     pub fn new() -> Self {
         Self {
-            tile: None,
-            entity: None,
+            hovered: None,
+            selected: None,
+            pressed: None,
         }
     }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum InteractionTarget {
+    Entity(Entity, Position),
+    Tile(Position),
 }
 
 fn cursor_world_position(
@@ -37,10 +48,9 @@ pub fn detect_hover(
     camera: Single<(&Camera, &GlobalTransform)>,
     world: Res<WorldMap>,
     objects: Query<(Entity, &Position)>,
-    mut hovered: ResMut<Hovered>,
+    mut state: ResMut<InteractionState>,
 ) {
-    hovered.tile = None;
-    hovered.entity = None;
+    state.hovered = None;
 
     let Some(cursor) = cursor_world_position(window, camera) else {
         return;
@@ -62,9 +72,7 @@ pub fn detect_hover(
         return;
     }
 
-    hovered.tile = Some(tile);
-
-    hovered.entity = objects
+    let hovered_entity = objects
         .iter()
         .find(|(_, position)| {
             let center = Vec2::new(position.x as f32 * TILE_SIZE, position.y as f32 * TILE_SIZE);
@@ -77,4 +85,30 @@ pub fn detect_hover(
                 && cursor.y < center.y + half_size
         })
         .map(|(entity, _)| entity);
+
+    state.hovered = Some(match hovered_entity {
+        Some(entity) => InteractionTarget::Entity(entity, tile),
+        None => InteractionTarget::Tile(tile),
+    });
+}
+
+pub fn detect_selection(
+    buttons: Res<ButtonInput<MouseButton>>,
+    mut state: ResMut<InteractionState>,
+) {
+    if buttons.just_pressed(MouseButton::Left) {
+        state.selected = state.hovered;
+    }
+}
+
+pub fn detect_pressed(buttons: Res<ButtonInput<MouseButton>>, mut state: ResMut<InteractionState>) {
+    state.pressed = if buttons.pressed(MouseButton::Left) {
+        match state.hovered {
+            Some(InteractionTarget::Tile(position)) => Some(position),
+            Some(InteractionTarget::Entity(_, position)) => Some(position),
+            _ => None,
+        }
+    } else {
+        None
+    };
 }

@@ -2,7 +2,7 @@ use bevy::prelude::*;
 use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
 
 use crate::config::OBJECT_PERLIN_LIMIT;
-use crate::settings::GameSettings;
+use crate::game_settings::GameSettings;
 use crate::world::components::{Object, Position};
 use crate::world::world_map::{FERTILE_SOIL, FOREST, MOUNTAIN, ROCK, Tile};
 

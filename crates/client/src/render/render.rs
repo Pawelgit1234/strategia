@@ -8,7 +8,8 @@ use crate::{
 use bevy::{asset::RenderAssetUsages, prelude::*, render::render_resource::Extent3d};
 use common::{
     config::{BRIGHTNESS_FACTOR, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE},
-    settings::GameSettings,
+    game_settings::GameSettings,
+    settlement::building::Building,
     world::{
         components::{Object, Position},
         world_map::{
@@ -22,7 +23,7 @@ use noise::{NoiseFn, Worley};
 
 use common::world::world_map::WorldMap;
 
-pub fn render_setup(mut commands: Commands) {
+pub fn setup_render(mut commands: Commands) {
     commands.spawn(Camera2d);
 }
 
@@ -120,23 +121,21 @@ pub fn render_world(
 
 pub fn render_objects(
     mut commands: Commands,
-    query: Query<(&Position, &Object)>,
+    query: Query<(Entity, &Position, &Object), Without<Sprite>>,
     atlases: Res<ObjectAtlases>,
 ) {
-    for (position, object) in &query {
+    for (entity, position, object) in &query {
         let (image, layout, count) = match object {
             Object::Tree => (
                 atlases.trees_image.clone(),
                 atlases.trees_layout.clone(),
                 16,
             ),
-
             Object::Bush => (
                 atlases.bushes_image.clone(),
                 atlases.bushes_layout.clone(),
                 16,
             ),
-
             Object::Stone => (
                 atlases.stones_image.clone(),
                 atlases.stones_layout.clone(),
@@ -146,7 +145,7 @@ pub fn render_objects(
 
         let index = rand::random_range(0..count);
 
-        commands.spawn((
+        commands.entity(entity).insert((
             Sprite {
                 image,
                 texture_atlas: Some(TextureAtlas { layout, index }),
@@ -156,7 +155,33 @@ pub fn render_objects(
             Transform::from_xyz(
                 position.x as f32 * TILE_SIZE,
                 position.y as f32 * TILE_SIZE,
-                (-(position.y as f32) * 0.001) + 1.0, // inverted
+                -(position.y as f32) * 0.001 + 1.0,
+            ),
+        ));
+    }
+}
+
+pub fn render_buildings(
+    mut commands: Commands,
+    query: Query<(Entity, &Position, &Building), Without<Sprite>>,
+    atlases: Res<ObjectAtlases>,
+) {
+    for (entity, position, building) in &query {
+        let index = (building.building_type as u8 * 3) + building.level;
+
+        commands.entity(entity).insert((
+            Sprite {
+                image: atlases.buildings_image.clone(),
+                texture_atlas: Some(TextureAtlas {
+                    layout: atlases.buildings_layout.clone(),
+                    index: index.into(),
+                }),
+                ..default()
+            },
+            Transform::from_xyz(
+                position.x as f32 * TILE_SIZE,
+                position.y as f32 * TILE_SIZE,
+                -(position.y as f32) * 0.001 + 1.0,
             ),
         ));
     }

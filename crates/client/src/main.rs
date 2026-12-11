@@ -5,17 +5,18 @@ mod palette;
 mod render {
     pub mod atlas;
     pub mod debug;
-    pub mod hover;
+    pub mod highlight;
     pub mod plugin;
     pub mod render;
 }
 mod controls {
+    pub mod building;
     pub mod camera;
+    pub mod interaction;
     pub mod plugin;
-    pub mod world;
 }
 
-use common::settings::GameSettings;
+use common::game_settings::GameSettings;
 use common::world::{generation::generate_world, world_map::WorldMap};
 
 use crate::controls::plugin::ControlsPlugin;

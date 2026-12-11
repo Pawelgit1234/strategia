@@ -42,4 +42,11 @@ impl WorldMap {
             self.tiles[y * self.width + x] = tile;
         }
     }
+
+    pub fn is_land(&self, x: usize, y: usize) -> bool {
+        let Some(tile) = self.get(x, y) else {
+            return false;
+        };
+        tile >= SAND.start
+    }
 }
