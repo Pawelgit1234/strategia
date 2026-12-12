@@ -1,8 +1,7 @@
 use bevy::prelude::*;
 use noise::{Fbm, MultiFractal, NoiseFn, Perlin};
 
-use crate::config::OBJECT_PERLIN_LIMIT;
-use crate::game_settings::GameSettings;
+use crate::config::{GameConfig, OBJECT_PERLIN_LIMIT};
 use crate::world::components::{Object, Position};
 use crate::world::world_map::{FERTILE_SOIL, FOREST, MOUNTAIN, ROCK, Tile};
 
@@ -23,15 +22,15 @@ fn get_object(tile: Tile) -> Option<Object> {
 pub fn generate_world(
     mut world: ResMut<WorldMap>,
     mut commands: Commands,
-    settings: Res<GameSettings>,
+    config: Res<GameConfig>,
 ) {
-    let terrain_noise = Fbm::<Perlin>::new(settings.seed)
+    let terrain_noise = Fbm::<Perlin>::new(config.seed.unwrap())
         .set_octaves(6)
         .set_frequency(0.015)
         .set_lacunarity(2.0)
         .set_persistence(0.5);
 
-    let object_noise = Perlin::new(settings.seed + 1);
+    let object_noise = Perlin::new(config.seed.unwrap() + 1);
 
     for y in 0..world.height {
         for x in 0..world.width {

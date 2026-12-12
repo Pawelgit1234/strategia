@@ -16,13 +16,15 @@ mod controls {
     pub mod plugin;
 }
 
-use common::game_settings::GameSettings;
+use common::config::GameConfig;
 use common::world::{generation::generate_world, world_map::WorldMap};
 
 use crate::controls::plugin::ControlsPlugin;
 use crate::render::plugin::RenderPlugin;
 
 fn main() {
+    let config = GameConfig::load().expect("Failed to load game config");
+
     App::new()
         .add_plugins(
             DefaultPlugins
@@ -30,12 +32,14 @@ fn main() {
                     file_path: "../../assets".to_string(),
                     ..default()
                 })
-                .set(ImagePlugin::default_nearest()),
+                .set(ImagePlugin::default_nearest())
         )
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
         .add_plugins((ControlsPlugin, RenderPlugin))
-        .insert_resource(WorldMap::new(500, 500))
-        .insert_resource(GameSettings::new(rand::random()))
+
+        .insert_resource(WorldMap::new(config.world_size.0, config.world_size.1))
+        .insert_resource(config)
+
         .add_systems(Startup, generate_world)
         .run();
 }

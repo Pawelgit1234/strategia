@@ -7,10 +7,7 @@ use crate::{
 };
 use bevy::{asset::RenderAssetUsages, prelude::*, render::render_resource::Extent3d};
 use common::{
-    config::{BRIGHTNESS_FACTOR, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE},
-    game_settings::GameSettings,
-    settlement::building::Building,
-    world::{
+    config::{BRIGHTNESS_FACTOR, GameConfig, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE}, settlement::building::Building, world::{
         components::{Object, Position},
         world_map::{
             DEEP_WATER, FERTILE_SOIL, FOREST, MEDIUM_WATER, MOUNTAIN, ROCK, SAND, SHALLOW_WATER,
@@ -68,10 +65,10 @@ fn get_terrain_color(tile: Tile) -> u32 {
 pub fn render_world(
     mut commands: Commands,
     world: Res<WorldMap>,
-    settings: Res<GameSettings>,
+    config: Res<GameConfig>,
     mut images: ResMut<Assets<Image>>,
 ) {
-    let overlay = Worley::new(settings.seed);
+    let overlay = Worley::new(config.seed.unwrap());
 
     let mut image_data = Vec::with_capacity(world.width * world.height * 4);
 

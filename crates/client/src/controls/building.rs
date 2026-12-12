@@ -1,13 +1,19 @@
 use bevy::prelude::*;
 use common::{
-    settlement::building::{Building, BuildingType},
+    settlement::building::{
+        BuildRequest, Building, BuildingType, UpgradeRequest, create_building,
+        validate_build_request, validate_upgrade_request,
+    },
     world::{
         components::{Object, Position},
         world_map::WorldMap,
     },
 };
 
-use crate::controls::interaction::{InteractionState, InteractionTarget};
+use crate::{
+    controls::interaction::{InteractionState, InteractionTarget},
+    render::atlas,
+};
 
 pub fn building_from_key(key: KeyCode) -> Option<BuildingType> {
     match key {
@@ -23,11 +29,6 @@ pub fn building_from_key(key: KeyCode) -> Option<BuildingType> {
     }
 }
 
-// TODO: вынести создание в отдельную фукнцию в common. Клиент отвечает только за клавиши. Эта
-// функцию вообще не должна спавнить entity. По идеи, сейчас она будет вызывать функцию, что будет
-// создовать энтити, а в будущем, вызывать функцию, что будет отправлять запрос на сервер на
-// создание entity. => спросить chat gpt, как лучше это с архитектурной точки зрения сделать
-
 pub fn handle_building_input(
     mut commands: Commands,
     keyboard: Res<ButtonInput<KeyCode>>,
@@ -35,37 +36,57 @@ pub fn handle_building_input(
     state: Res<InteractionState>,
     occupied: Query<&Position, Or<(With<Object>, With<Building>)>>,
 ) {
+    let Some(InteractionTarget::Tile(pos)) = state.selected else {
+        return;
+    };
+
     for key in keyboard.get_just_pressed() {
         let Some(building_type) = building_from_key(*key) else {
             continue;
         };
 
-        let Some(target) = state.selected else {
-            return;
+        let request = BuildRequest {
+            building_type,
+            position: pos,
         };
 
-        let InteractionTarget::Tile(pos) = target else {
-            return;
-        };
-
-        if !world_map.is_land(pos.x, pos.y) {
-            return;
-        }
-
-        let is_occupied = occupied.iter().any(|position| position == &pos);
-        if is_occupied {
+        if validate_build_request(&request, &world_map, occupied.iter()).is_err() {
             continue;
         }
 
-        commands.spawn((
-            pos.clone(),
-            Building {
-                building_type,
-                level: 0,
-                village: None,
-            },
-        ));
+        commands.spawn((pos, create_building(request)));
     }
 }
 
-pub fn handle_upgrading_input() {}
+pub fn handle_upgrading_input(
+    keyboard: Res<ButtonInput<KeyCode>>,
+    state: Res<InteractionState>,
+    mut buildings: Query<(&mut Building, &mut Sprite)>,
+) {
+    let Some(InteractionTarget::Entity(entity, _)) = state.selected else {
+        return;
+    };
+
+    if !keyboard.just_pressed(KeyCode::KeyU) {
+        return;
+    }
+
+    let Ok((mut building, mut sprite)) = buildings.get_mut(entity) else {
+        return;
+    };
+
+    let request = UpgradeRequest {
+        level: building.level,
+    };
+
+    if validate_upgrade_request(&request).is_err() {
+        return;
+    }
+
+    building.level += 1;
+
+    let index = (building.building_type as usize * 3) + building.level as usize;
+    if let Some(atlas) = sprite.texture_atlas.as_mut() {
+        atlas.index = index;
+    }
+}

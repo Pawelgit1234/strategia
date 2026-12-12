@@ -1,7 +1,7 @@
 use bevy::prelude::*;
 
 use crate::controls::{
-    building::handle_building_input,
+    building::{handle_building_input, handle_upgrading_input},
     camera::{move_camera, zoom_camera},
     interaction::{InteractionState, detect_hover, detect_pressed, detect_selection},
 };
@@ -19,6 +19,7 @@ impl Plugin for ControlsPlugin {
                 detect_selection,
                 detect_pressed,
                 handle_building_input,
+                handle_upgrading_input,
             )
                 .chain(),
         )

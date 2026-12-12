@@ -1,5 +1,4 @@
 pub mod config;
-pub mod game_settings;
 
 pub mod world {
     pub mod components;

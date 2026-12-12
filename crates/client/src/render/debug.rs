@@ -3,8 +3,7 @@ use bevy::{
     prelude::*,
 };
 use common::{
-    game_settings::GameSettings,
-    world::{components::Object, world_map::WorldMap},
+    config::GameConfig, world::{components::Object, world_map::WorldMap},
 };
 
 use crate::controls::interaction::InteractionState;
@@ -34,7 +33,7 @@ pub fn update_debug_ui(
     mut text_query: Query<&mut Text, With<DebugText>>,
     camera_query: Query<(&Transform, &Projection), With<Camera2d>>,
     object_query: Query<&Object>,
-    settings: Res<GameSettings>,
+    config: Res<GameConfig>,
     world: Res<WorldMap>,
     diagnostics: Res<DiagnosticsStore>,
     state: Res<InteractionState>,
@@ -102,7 +101,7 @@ pub fn update_debug_ui(
         zoom,
         world.width,
         world.height,
-        settings.seed,
+        config.seed.unwrap(),
         total_objects,
         trees,
         bushes,

@@ -114,10 +114,7 @@ pub fn update_selection_highlight(
 
 pub fn update_pressing_highlight(
     state: Res<InteractionState>,
-    highlight: Single<
-        (&mut Transform, &mut Sprite, &mut Visibility),
-        With<PressingHighlight>,
-    >,
+    highlight: Single<(&mut Transform, &mut Sprite, &mut Visibility), With<PressingHighlight>>,
 ) {
     let (mut transform, mut sprite, mut visibility) = highlight.into_inner();
 
@@ -144,11 +141,9 @@ pub fn update_pressing_highlight(
     let width = max_x - min_x + 1;
     let height = max_y - min_y + 1;
 
-    transform.translation.x =
-        (min_x as f32 + (width as f32 - 1.0) / 2.0) * TILE_SIZE;
+    transform.translation.x = (min_x as f32 + (width as f32 - 1.0) / 2.0) * TILE_SIZE;
 
-    transform.translation.y =
-        (min_y as f32 + (height as f32 - 1.0) / 2.0) * TILE_SIZE;
+    transform.translation.y = (min_y as f32 + (height as f32 - 1.0) / 2.0) * TILE_SIZE;
 
     sprite.color = PRESSING_COLOR;
     sprite.custom_size = Some(Vec2::new(
