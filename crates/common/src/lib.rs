@@ -8,6 +8,7 @@ pub mod world {
 
 pub mod settlement {
     pub mod building;
+    pub mod combat;
     pub mod resources;
     pub mod tribe;
     pub mod villager;

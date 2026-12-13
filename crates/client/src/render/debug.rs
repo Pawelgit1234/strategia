@@ -3,7 +3,8 @@ use bevy::{
     prelude::*,
 };
 use common::{
-    config::GameConfig, world::{components::Object, world_map::WorldMap},
+    config::GameConfig,
+    world::{components::Object, world_map::WorldMap},
 };
 
 use crate::controls::interaction::InteractionState;

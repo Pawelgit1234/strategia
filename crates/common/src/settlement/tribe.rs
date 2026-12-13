@@ -1,11 +1,12 @@
 use bevy::prelude::*;
 
-#[derive(Component, Debug, Clone, Copy)]
+#[derive(Component, Debug, Clone)]
 pub struct Tribe {
-    pub color: u32,
+    pub name: String,
 }
 
-#[derive(Component, Debug, Clone, Copy)]
+#[derive(Component, Debug, Clone)]
 pub struct Village {
     pub tribe: Entity,
+    pub name: String,
 }

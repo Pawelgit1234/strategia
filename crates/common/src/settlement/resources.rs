@@ -5,14 +5,10 @@ use serde::Deserialize;
 /// do not need capacity.
 
 #[derive(Component, Debug, Clone, Copy)]
-pub struct Inventory {
-    pub resources: Resources,
-}
+pub struct StorageInventory(pub Resources);
 
 #[derive(Component, Debug, Clone, Copy)]
-pub struct Capacity {
-    pub resources: Resources,
-}
+pub struct StorageCapacity(pub Resources);
 
 #[derive(Debug, Clone, Copy, Default, Deserialize)]
 pub struct Resources {

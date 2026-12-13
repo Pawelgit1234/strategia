@@ -1,6 +1,6 @@
 (
     world_size: (500, 500),
-    seed: Some(123),
+    seed: None,
     buildings: {
         TownHall: (
             (
@@ -8,7 +8,7 @@
                 cost: (wood: 0, stone: 0, food: 0),
                 construction_time: 30.0,
                 special: TownHall(
-                    radius: 50.0,
+                    radius: 25.0,
                     population_capacity: 5,
                     storage_capacity: (wood: 300, stone: 300, food: 300),
                 ),
@@ -18,7 +18,7 @@
                 cost: (wood: 700, stone: 700, food: 700),
                 construction_time: 45.0,
                 special: TownHall(
-                    radius: 75.0,
+                    radius: 40.0,
                     population_capacity: 10,
                     storage_capacity: (wood: 400, stone: 400, food: 400),
                 ),
@@ -28,7 +28,7 @@
                 cost: (wood: 1000, stone: 1000, food: 1000),
                 construction_time: 60.0,
                 special: TownHall(
-                    radius: 100.0,
+                    radius: 50.0,
                     population_capacity: 15,
                     storage_capacity: (wood: 500, stone: 500, food: 500),
                 ),
@@ -43,7 +43,7 @@
                 special: Production(
                     resource: Stone,
                     amount: 20,
-                    interval: 10.0,
+                    capacity: (wood: 0, stone: 200, food: 0),
                 ),
             ),
             (
@@ -53,7 +53,7 @@
                 special: Production(
                     resource: Stone,
                     amount: 30,
-                    interval: 10.0,
+                    capacity: (wood: 0, stone: 300, food: 0),
                 ),
             ),
             (
@@ -63,7 +63,7 @@
                 special: Production(
                     resource: Stone,
                     amount: 40,
-                    interval: 10.0,
+                    capacity: (wood: 0, stone: 400, food: 0),
                 ),
             ),
         ),
@@ -76,7 +76,7 @@
                 special: Production(
                     resource: Food,
                     amount: 20,
-                    interval: 10.0,
+                    capacity: (wood: 0, stone: 0, food: 200),
                 ),
             ),
             (
@@ -86,7 +86,7 @@
                 special: Production(
                     resource: Food,
                     amount: 30,
-                    interval: 10.0,
+                    capacity: (wood: 0, stone: 0, food: 300),
                 ),
             ),
             (
@@ -96,7 +96,7 @@
                 special: Production(
                     resource: Food,
                     amount: 40,
-                    interval: 10.0,
+                    capacity: (wood: 0, stone: 0, food: 400),
                 ),
             ),
         ),
@@ -109,7 +109,7 @@
                 special: Production(
                     resource: Wood,
                     amount: 20,
-                    interval: 10.0,
+                    capacity: (wood: 200, stone: 0, food: 0),
                 ),
             ),
             (
@@ -119,7 +119,7 @@
                 special: Production(
                     resource: Wood,
                     amount: 30,
-                    interval: 10.0,
+                    capacity: (wood: 300, stone: 0, food: 0),
                 ),
             ),
             (
@@ -129,7 +129,7 @@
                 special: Production(
                     resource: Wood,
                     amount: 40,
-                    interval: 10.0,
+                    capacity: (wood: 400, stone: 0, food: 0),
                 ),
             ),
         ),

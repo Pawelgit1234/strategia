@@ -1,19 +1,14 @@
 use bevy::prelude::*;
 use common::{
-    settlement::building::{
-        BuildRequest, Building, BuildingType, UpgradeRequest, create_building,
-        validate_build_request, validate_upgrade_request,
-    },
-    world::{
+    config::GameConfig, settlement::building::{
+        BuildRequest, Building, BuildingType, TownHallRadius, UpgradeRequest, spawn_building, validate_build_request, validate_upgrade_request,
+    }, world::{
         components::{Object, Position},
         world_map::WorldMap,
     },
 };
 
-use crate::{
-    controls::interaction::{InteractionState, InteractionTarget},
-    render::atlas,
-};
+use crate::controls::interaction::{InteractionState, InteractionTarget};
 
 pub fn building_from_key(key: KeyCode) -> Option<BuildingType> {
     match key {
@@ -34,28 +29,30 @@ pub fn handle_building_input(
     keyboard: Res<ButtonInput<KeyCode>>,
     world_map: Res<WorldMap>,
     state: Res<InteractionState>,
+    config: Res<GameConfig>,
     occupied: Query<&Position, Or<(With<Object>, With<Building>)>>,
+    town_halls: Query<(&Position, &TownHallRadius)>
 ) {
     let Some(InteractionTarget::Tile(pos)) = state.selected else {
         return;
     };
 
-    for key in keyboard.get_just_pressed() {
-        let Some(building_type) = building_from_key(*key) else {
-            continue;
-        };
+    let Some(request) = keyboard.get_just_pressed().find_map(|key| {
+        let building_type = building_from_key(*key)?;
 
-        let request = BuildRequest {
+        Some(BuildRequest {
             building_type,
             position: pos,
-        };
+        })
+    }) else {
+        return;
+    };
 
-        if validate_build_request(&request, &world_map, occupied.iter()).is_err() {
-            continue;
-        }
-
-        commands.spawn((pos, create_building(request)));
+    if validate_build_request(&request, &world_map, occupied.iter(), town_halls.iter()).is_err() {
+        return;
     }
+
+    spawn_building(&mut commands, &request, &config);
 }
 
 pub fn handle_upgrading_input(

@@ -32,14 +32,12 @@ fn main() {
                     file_path: "../../assets".to_string(),
                     ..default()
                 })
-                .set(ImagePlugin::default_nearest())
+                .set(ImagePlugin::default_nearest()),
         )
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
         .add_plugins((ControlsPlugin, RenderPlugin))
-
         .insert_resource(WorldMap::new(config.world_size.0, config.world_size.1))
         .insert_resource(config)
-
         .add_systems(Startup, generate_world)
         .run();
 }

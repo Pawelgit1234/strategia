@@ -1,13 +1,11 @@
 use crate::{
-    palette::{
-        BLACK, BLUE, DARK_BLUE, DARK_GRAY, DARK_GREEN, GRAY, GREEN, LIGHT_BLUE, LIGHT_GREEN, WHITE,
-        YELLOW,
-    },
-    render::atlas::ObjectAtlases,
+    palette::Palette, render::atlas::ObjectAtlases,
 };
 use bevy::{asset::RenderAssetUsages, prelude::*, render::render_resource::Extent3d};
 use common::{
-    config::{BRIGHTNESS_FACTOR, GameConfig, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE}, settlement::building::Building, world::{
+    config::{BRIGHTNESS_FACTOR, GameConfig, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE},
+    settlement::building::Building,
+    world::{
         components::{Object, Position},
         world_map::{
             DEEP_WATER, FERTILE_SOIL, FOREST, MEDIUM_WATER, MOUNTAIN, ROCK, SAND, SHALLOW_WATER,
@@ -38,27 +36,27 @@ fn worley_color(overlay: &Worley, color: u32, x: usize, y: usize) -> Color {
 
 fn get_terrain_color(tile: Tile) -> u32 {
     if DEEP_WATER.contains(&tile) {
-        DARK_BLUE
+        Palette::DarkBlue as u32
     } else if MEDIUM_WATER.contains(&tile) {
-        BLUE
+        Palette::Blue as u32
     } else if SHALLOW_WATER.contains(&tile) {
-        LIGHT_BLUE
+        Palette::LightBlue as u32
     } else if SAND.contains(&tile) {
-        YELLOW
+        Palette::Yellow as u32
     } else if SOIL.contains(&tile) {
-        LIGHT_GREEN
+        Palette::LightGreen as u32
     } else if FERTILE_SOIL.contains(&tile) {
-        GREEN
+        Palette::Green as u32
     } else if FOREST.contains(&tile) {
-        DARK_GREEN
+        Palette::DarkGreen as u32
     } else if ROCK.contains(&tile) {
-        GRAY
+        Palette::Gray as u32
     } else if MOUNTAIN.contains(&tile) {
-        DARK_GRAY
+        Palette::DarkGray as u32
     } else if SNOW_PEAK.contains(&tile) {
-        WHITE
+        Palette::White as u32
     } else {
-        BLACK
+        Palette::Black as u32
     }
 }
 
