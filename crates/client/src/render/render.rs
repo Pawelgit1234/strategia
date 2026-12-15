@@ -1,11 +1,7 @@
-use crate::{
-    palette::Palette, render::atlas::ObjectAtlases,
-};
-use bevy::{asset::RenderAssetUsages, prelude::*, render::render_resource::Extent3d};
+use crate::{controls::building, palette::Palette, render::atlas::ObjectAtlases};
+use bevy::{asset::RenderAssetUsages, prelude::*, render::render_resource::Extent3d, state::commands};
 use common::{
-    config::{BRIGHTNESS_FACTOR, GameConfig, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE},
-    settlement::building::Building,
-    world::{
+    config::{BRIGHTNESS_FACTOR, GameConfig, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE}, settlement::{building::{Building, TownHallRadius}, village::{self, Village}}, world::{
         components::{Object, Position},
         world_map::{
             DEEP_WATER, FERTILE_SOIL, FOREST, MEDIUM_WATER, MOUNTAIN, ROCK, SAND, SHALLOW_WATER,
@@ -179,5 +175,33 @@ pub fn render_buildings(
                 -(position.y as f32) * 0.001 + 1.0,
             ),
         ));
+    }
+}
+
+#[derive(Component)]
+pub struct VillageNameLabel;
+
+pub fn render_village_names(
+    mut commands: Commands,
+    town_halls: Query<(Entity, &Building), Added<TownHallRadius>>,
+    villages: Query<&Village>,
+) {
+    for (entity, building) in &town_halls {
+        let Some(village_entity) = building.village else {
+            continue;
+        };
+
+        let Ok(village) = villages.get(village_entity) else {
+            continue;
+        };
+
+        commands.entity(entity).with_children(|parent| {
+            parent.spawn((
+                Text2d::new(village.name.clone()),
+                Transform::from_xyz(0.0, 30.0, 1.0), // TODO: make standart for z axis
+                VillageNameLabel,
+            ));
+        });
+
     }
 }

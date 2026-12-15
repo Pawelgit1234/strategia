@@ -17,6 +17,7 @@ mod controls {
 }
 
 use common::config::GameConfig;
+use common::settlement::plugin::SettlementPlugin;
 use common::world::{generation::generate_world, world_map::WorldMap};
 
 use crate::controls::plugin::ControlsPlugin;
@@ -35,7 +36,7 @@ fn main() {
                 .set(ImagePlugin::default_nearest()),
         )
         .add_plugins(FrameTimeDiagnosticsPlugin::default())
-        .add_plugins((ControlsPlugin, RenderPlugin))
+        .add_plugins((ControlsPlugin, RenderPlugin, SettlementPlugin))
         .insert_resource(WorldMap::new(config.world_size.0, config.world_size.1))
         .insert_resource(config)
         .add_systems(Startup, generate_world)

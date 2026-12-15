@@ -27,10 +27,13 @@ pub const MIN_BUILDING_DISTANCE: f32 = 6.0;
 pub struct GameConfig {
     pub buildings: HashMap<BuildingType, [BuildingLevelConfig; MAX_BUILD_LEVEL as usize + 1]>,
     pub world_size: (usize, usize),
+    pub village_names: Vec<String>,
     pub seed: Option<u32>,
 }
 
 impl GameConfig {
+    // TODO: доп проверка конфигурации,
+    // чтобы только у TownHall был BuildingSpecialConfig::TownHall и т.д.
     pub fn load() -> Result<Self, Box<dyn std::error::Error>> {
         let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../../assets/config.ron");
 
@@ -42,6 +45,15 @@ impl GameConfig {
         }
 
         Ok(config)
+    }
+
+    pub fn get_random_village_name(&mut self) -> Option<String> {
+        if self.village_names.is_empty() {
+            return None;
+        }
+
+        let index = rand::random_range(0..self.village_names.len());
+        Some(self.village_names.swap_remove(index))
     }
 }
 

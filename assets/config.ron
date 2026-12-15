@@ -1,192 +1,221 @@
 (
-    world_size: (500, 500),
-    seed: None,
-    buildings: {
-        TownHall: (
-            (
-                health: 500,
-                cost: (wood: 0, stone: 0, food: 0),
-                construction_time: 30.0,
-                special: TownHall(
-                    radius: 25.0,
-                    population_capacity: 5,
-                    storage_capacity: (wood: 300, stone: 300, food: 300),
-                ),
-            ),
-            (
-                health: 700,
-                cost: (wood: 700, stone: 700, food: 700),
-                construction_time: 45.0,
-                special: TownHall(
-                    radius: 40.0,
-                    population_capacity: 10,
-                    storage_capacity: (wood: 400, stone: 400, food: 400),
-                ),
-            ),
-            (
-                health: 1000,
-                cost: (wood: 1000, stone: 1000, food: 1000),
-                construction_time: 60.0,
-                special: TownHall(
-                    radius: 50.0,
-                    population_capacity: 15,
-                    storage_capacity: (wood: 500, stone: 500, food: 500),
-                ),
-            ),
+  world_size: (500, 500),
+  seed: None,
+  village_names: [
+    "Aboba",
+    "Skibidi",
+    "Labrador",
+    "Sigmund",
+    "Afonas",
+    "Akakiy",
+    "Hermaniki",
+    "Tirlikurendui",
+    "Tres",
+    "Buklet",
+    "Prastota",
+    "Nothing",
+    "Neo Vine",
+    "Tm Ux",
+    "Ala Critty",
+    "Len In Ul",
+    "Ubun Tu",
+    "Geradastadr",
+    "Neot Ree",
+    "Yasosu Bibu",
+    "Schikimicki",
+    "Retriever",
+    "Servare",
+    "Bambrodi",
+    "Shidla",
+    "Chundrachuchundra",
+    "Trie Bekmeka"
+  ],
+  buildings: {
+    TownHall: (
+    (
+        health: 500,
+        cost: (wood: 0, stone: 0, food: 0),
+        construction_time: 30.0,
+        special: TownHall(
+          radius: 25.0,
+          population_capacity: 5,
+          storage_capacity: (wood: 300, stone: 300, food: 300),
         ),
+      ),
+    (
+        health: 700,
+        cost: (wood: 700, stone: 700, food: 700),
+        construction_time: 45.0,
+        special: TownHall(
+          radius: 40.0,
+          population_capacity: 10,
+          storage_capacity: (wood: 400, stone: 400, food: 400),
+        ),
+      ),
+    (
+        health: 1000,
+        cost: (wood: 1000, stone: 1000, food: 1000),
+        construction_time: 60.0,
+        special: TownHall(
+          radius: 50.0,
+          population_capacity: 15,
+          storage_capacity: (wood: 500, stone: 500, food: 500),
+        ),
+      ),
+    ),
 
-        Quarry: (
-            (
-                health: 200,
-                cost: (wood: 150, stone: 150, food: 150),
-                construction_time: 10.0,
-                special: Production(
-                    resource: Stone,
-                    amount: 20,
-                    capacity: (wood: 0, stone: 200, food: 0),
-                ),
-            ),
-            (
-                health: 300,
-                cost: (wood: 300, stone: 300, food: 300),
-                construction_time: 20.0,
-                special: Production(
-                    resource: Stone,
-                    amount: 30,
-                    capacity: (wood: 0, stone: 300, food: 0),
-                ),
-            ),
-            (
-                health: 400,
-                cost: (wood: 450, stone: 450, food: 450),
-                construction_time: 30.0,
-                special: Production(
-                    resource: Stone,
-                    amount: 40,
-                    capacity: (wood: 0, stone: 400, food: 0),
-                ),
-            ),
+    Quarry: (
+    (
+        health: 200,
+        cost: (wood: 150, stone: 150, food: 150),
+        construction_time: 10.0,
+        special: Production(
+          resource: Stone,
+          amount: 20,
+          capacity: (wood: 0, stone: 200, food: 0),
         ),
+      ),
+    (
+        health: 300,
+        cost: (wood: 300, stone: 300, food: 300),
+        construction_time: 20.0,
+        special: Production(
+          resource: Stone,
+          amount: 30,
+          capacity: (wood: 0, stone: 300, food: 0),
+        ),
+      ),
+    (
+        health: 400,
+        cost: (wood: 450, stone: 450, food: 450),
+        construction_time: 30.0,
+        special: Production(
+          resource: Stone,
+          amount: 40,
+          capacity: (wood: 0, stone: 400, food: 0),
+        ),
+      ),
+    ),
 
-        Farm: (
-            (
-                health: 200,
-                cost: (wood: 150, stone: 150, food: 150),
-                construction_time: 10.0,
-                special: Production(
-                    resource: Food,
-                    amount: 20,
-                    capacity: (wood: 0, stone: 0, food: 200),
-                ),
-            ),
-            (
-                health: 300,
-                cost: (wood: 300, stone: 300, food: 300),
-                construction_time: 20.0,
-                special: Production(
-                    resource: Food,
-                    amount: 30,
-                    capacity: (wood: 0, stone: 0, food: 300),
-                ),
-            ),
-            (
-                health: 400,
-                cost: (wood: 450, stone: 450, food: 450),
-                construction_time: 30.0,
-                special: Production(
-                    resource: Food,
-                    amount: 40,
-                    capacity: (wood: 0, stone: 0, food: 400),
-                ),
-            ),
+    Farm: (
+    (
+        health: 200,
+        cost: (wood: 150, stone: 150, food: 150),
+        construction_time: 10.0,
+        special: Production(
+          resource: Food,
+          amount: 20,
+          capacity: (wood: 0, stone: 0, food: 200),
         ),
+      ),
+    (
+        health: 300,
+        cost: (wood: 300, stone: 300, food: 300),
+        construction_time: 20.0,
+        special: Production(
+          resource: Food,
+          amount: 30,
+          capacity: (wood: 0, stone: 0, food: 300),
+        ),
+      ),
+    (
+        health: 400,
+        cost: (wood: 450, stone: 450, food: 450),
+        construction_time: 30.0,
+        special: Production(
+          resource: Food,
+          amount: 40,
+          capacity: (wood: 0, stone: 0, food: 400),
+        ),
+      ),
+    ),
 
-        Sawmill: (
-            (
-                health: 200,
-                cost: (wood: 150, stone: 150, food: 150),
-                construction_time: 10.0,
-                special: Production(
-                    resource: Wood,
-                    amount: 20,
-                    capacity: (wood: 200, stone: 0, food: 0),
-                ),
-            ),
-            (
-                health: 300,
-                cost: (wood: 300, stone: 300, food: 300),
-                construction_time: 20.0,
-                special: Production(
-                    resource: Wood,
-                    amount: 30,
-                    capacity: (wood: 300, stone: 0, food: 0),
-                ),
-            ),
-            (
-                health: 400,
-                cost: (wood: 450, stone: 450, food: 450),
-                construction_time: 30.0,
-                special: Production(
-                    resource: Wood,
-                    amount: 40,
-                    capacity: (wood: 400, stone: 0, food: 0),
-                ),
-            ),
+    Sawmill: (
+    (
+        health: 200,
+        cost: (wood: 150, stone: 150, food: 150),
+        construction_time: 10.0,
+        special: Production(
+          resource: Wood,
+          amount: 20,
+          capacity: (wood: 200, stone: 0, food: 0),
         ),
+      ),
+    (
+        health: 300,
+        cost: (wood: 300, stone: 300, food: 300),
+        construction_time: 20.0,
+        special: Production(
+          resource: Wood,
+          amount: 30,
+          capacity: (wood: 300, stone: 0, food: 0),
+        ),
+      ),
+    (
+        health: 400,
+        cost: (wood: 450, stone: 450, food: 450),
+        construction_time: 30.0,
+        special: Production(
+          resource: Wood,
+          amount: 40,
+          capacity: (wood: 400, stone: 0, food: 0),
+        ),
+      ),
+    ),
 
-        Warehouse: (
-            (
-                health: 500,
-                cost: (wood: 200, stone: 200, food: 200),
-                construction_time: 10.0,
-                special: Storage(
-                    capacity: (wood: 100, stone: 100, food: 100),
-                ),
-            ),
-            (
-                health: 1000,
-                cost: (wood: 500, stone: 500, food: 500),
-                construction_time: 20.0,
-                special: Storage(
-                    capacity: (wood: 200, stone: 200, food: 200),
-                ),
-            ),
-            (
-                health: 1500,
-                cost: (wood: 1000, stone: 1000, food: 1000),
-                construction_time: 30.0,
-                special: Storage(
-                    capacity: (wood: 300, stone: 300, food: 300),
-                ),
-            ),
+    Warehouse: (
+    (
+        health: 500,
+        cost: (wood: 200, stone: 200, food: 200),
+        construction_time: 10.0,
+        special: Storage(
+          capacity: (wood: 100, stone: 100, food: 100),
         ),
+      ),
+    (
+        health: 1000,
+        cost: (wood: 500, stone: 500, food: 500),
+        construction_time: 20.0,
+        special: Storage(
+          capacity: (wood: 200, stone: 200, food: 200),
+        ),
+      ),
+    (
+        health: 1500,
+        cost: (wood: 1000, stone: 1000, food: 1000),
+        construction_time: 30.0,
+        special: Storage(
+          capacity: (wood: 300, stone: 300, food: 300),
+        ),
+      ),
+    ),
 
-        House: (
-            (
-                health: 200,
-                cost: (wood: 150, stone: 150, food: 150),
-                construction_time: 10.0,
-                special: Housing(
-                    population_capacity: 5,
-                ),
-            ),
-            (
-                health: 300,
-                cost: (wood: 300, stone: 300, food: 300),
-                construction_time: 20.0,
-                special: Housing(
-                    population_capacity: 10,
-                ),
-            ),
-            (
-                health: 400,
-                cost: (wood: 450, stone: 450, food: 450),
-                construction_time: 30.0,
-                special: Housing(
-                    population_capacity: 15,
-                ),
-            ),
+    House: (
+    (
+        health: 200,
+        cost: (wood: 150, stone: 150, food: 150),
+        construction_time: 10.0,
+        special: Housing(
+          population_capacity: 5,
         ),
-    },
+      ),
+    (
+        health: 300,
+        cost: (wood: 300, stone: 300, food: 300),
+        construction_time: 20.0,
+        special: Housing(
+          population_capacity: 10,
+        ),
+      ),
+    (
+        health: 400,
+        cost: (wood: 450, stone: 450, food: 450),
+        construction_time: 30.0,
+        special: Housing(
+          population_capacity: 15,
+        ),
+      ),
+    ),
+  },
 )
 

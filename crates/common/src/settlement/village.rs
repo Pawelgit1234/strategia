@@ -1,12 +1,10 @@
 use bevy::prelude::*;
 
 #[derive(Component, Debug, Clone)]
-pub struct Tribe {
-    pub name: String,
-}
-
-#[derive(Component, Debug, Clone)]
 pub struct Village {
-    pub tribe: Entity,
+    /// Player who owns the village
+    pub owner: Entity,
+
+    /// Name of the village
     pub name: String,
 }

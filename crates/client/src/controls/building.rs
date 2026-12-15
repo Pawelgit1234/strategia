@@ -1,7 +1,8 @@
 use bevy::prelude::*;
 use common::{
-    config::GameConfig, settlement::building::{
-        BuildRequest, Building, BuildingType, TownHallRadius, UpgradeRequest, spawn_building, validate_build_request, validate_upgrade_request,
+    config::GameConfig, player::LocalPlayer, settlement::building::{
+        BuildRequest, Building, BuildingType, TownHallRadius, UpgradeRequest, spawn_building,
+        validate_build_request, validate_upgrade_request,
     }, world::{
         components::{Object, Position},
         world_map::WorldMap,
@@ -29,9 +30,10 @@ pub fn handle_building_input(
     keyboard: Res<ButtonInput<KeyCode>>,
     world_map: Res<WorldMap>,
     state: Res<InteractionState>,
-    config: Res<GameConfig>,
+    mut config: ResMut<GameConfig>,
+    local_player: Res<LocalPlayer>,
     occupied: Query<&Position, Or<(With<Object>, With<Building>)>>,
-    town_halls: Query<(&Position, &TownHallRadius)>
+    town_halls: Query<(&Position, &TownHallRadius, &Building)>,
 ) {
     let Some(InteractionTarget::Tile(pos)) = state.selected else {
         return;
@@ -48,11 +50,19 @@ pub fn handle_building_input(
         return;
     };
 
-    if validate_build_request(&request, &world_map, occupied.iter(), town_halls.iter()).is_err() {
+    if validate_build_request(
+        &config,
+        &request,
+        &world_map,
+        occupied.iter(),
+        town_halls.iter(),
+    )
+    .is_err()
+    {
         return;
     }
 
-    spawn_building(&mut commands, &request, &config);
+    spawn_building(&mut commands, &request, &mut config, local_player.0, town_halls.iter());
 }
 
 pub fn handle_upgrading_input(
@@ -81,6 +91,8 @@ pub fn handle_upgrading_input(
     }
 
     building.level += 1;
+
+    // TODO: change town hall radius
 
     let index = (building.building_type as usize * 3) + building.level as usize;
     if let Some(atlas) = sprite.texture_atlas.as_mut() {
