@@ -17,6 +17,8 @@ mod controls {
 }
 
 use common::config::GameConfig;
+use common::game_set::{GameSet, StartupSet};
+use common::game_state::GameState;
 use common::settlement::plugin::SettlementPlugin;
 use common::world::{generation::generate_world, world_map::WorldMap};
 
@@ -39,6 +41,22 @@ fn main() {
         .add_plugins((ControlsPlugin, RenderPlugin, SettlementPlugin))
         .insert_resource(WorldMap::new(config.world_size.0, config.world_size.1))
         .insert_resource(config)
-        .add_systems(Startup, generate_world)
+        .init_state::<GameState>()
+        .configure_sets(
+            Startup,
+            (StartupSet::WorldGeneration, StartupSet::Rendering)
+                .chain()
+                .run_if(in_state(GameState::Loading)),
+        )
+        .configure_sets(
+            Update,
+            (GameSet::Input, GameSet::Logic, GameSet::Rendering)
+                .chain()
+                .run_if(in_state(GameState::Playing)),
+        )
+        .add_systems(Startup, generate_world.in_set(StartupSet::WorldGeneration))
+        .add_systems(Startup, |mut next_state: ResMut<NextState<GameState>>| {
+            next_state.set(GameState::Playing)
+        })
         .run();
 }

@@ -1,4 +1,5 @@
 use bevy::prelude::*;
+use common::game_set::GameSet;
 
 use crate::controls::{
     building::{handle_building_input, handle_upgrading_input},
@@ -21,7 +22,8 @@ impl Plugin for ControlsPlugin {
                 handle_building_input,
                 handle_upgrading_input,
             )
-                .chain(),
+                .chain()
+                .in_set(GameSet::Input),
         )
         .insert_resource(InteractionState::new());
     }

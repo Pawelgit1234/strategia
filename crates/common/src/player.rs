@@ -1,7 +1,6 @@
 use bevy::prelude::*;
 
-// TODO: 1. допилить до того состояния, чтобы деревня создовалась с именем >
-// 2. Почистить код, разложить на файлы (особенно building.rs)
+// TODO: 2.2 Вопрос: Клиент тоже должен валидировать, чтобы зря не слать запросы? Хорошая ли идея?
 // 3. Выполни остальные todo
 
 #[derive(Component, Debug, Clone)]
@@ -22,9 +21,7 @@ pub struct LocalPlayer(pub Entity);
 
 pub fn create_player(mut commands: Commands) {
     let player = commands
-        .spawn(Player {
-            nickname: String::from("Foo"),
-        }) // TODO: change
+        .spawn(Player::new()) // TODO: change
         .id();
 
     commands.insert_resource(LocalPlayer(player));

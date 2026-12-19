@@ -1,12 +1,7 @@
 use bevy::prelude::*;
-use common::{
-    config::GameConfig, player::LocalPlayer, settlement::building::{
-        BuildRequest, Building, BuildingType, TownHallRadius, UpgradeRequest, spawn_building,
-        validate_build_request, validate_upgrade_request,
-    }, world::{
-        components::{Object, Position},
-        world_map::WorldMap,
-    },
+use common::settlement::building::{
+    components::BuildingType,
+    signals::{BuildMessage, UpgradeMessage},
 };
 
 use crate::controls::interaction::{InteractionState, InteractionTarget};
@@ -26,23 +21,18 @@ pub fn building_from_key(key: KeyCode) -> Option<BuildingType> {
 }
 
 pub fn handle_building_input(
-    mut commands: Commands,
     keyboard: Res<ButtonInput<KeyCode>>,
-    world_map: Res<WorldMap>,
     state: Res<InteractionState>,
-    mut config: ResMut<GameConfig>,
-    local_player: Res<LocalPlayer>,
-    occupied: Query<&Position, Or<(With<Object>, With<Building>)>>,
-    town_halls: Query<(&Position, &TownHallRadius, &Building)>,
+    mut messages: MessageWriter<BuildMessage>,
 ) {
     let Some(InteractionTarget::Tile(pos)) = state.selected else {
         return;
     };
 
-    let Some(request) = keyboard.get_just_pressed().find_map(|key| {
+    let Some(message) = keyboard.get_just_pressed().find_map(|key| {
         let building_type = building_from_key(*key)?;
 
-        Some(BuildRequest {
+        Some(BuildMessage {
             building_type,
             position: pos,
         })
@@ -50,25 +40,13 @@ pub fn handle_building_input(
         return;
     };
 
-    if validate_build_request(
-        &config,
-        &request,
-        &world_map,
-        occupied.iter(),
-        town_halls.iter(),
-    )
-    .is_err()
-    {
-        return;
-    }
-
-    spawn_building(&mut commands, &request, &mut config, local_player.0, town_halls.iter());
+    messages.write(message);
 }
 
 pub fn handle_upgrading_input(
     keyboard: Res<ButtonInput<KeyCode>>,
     state: Res<InteractionState>,
-    mut buildings: Query<(&mut Building, &mut Sprite)>,
+    mut messages: MessageWriter<UpgradeMessage>,
 ) {
     let Some(InteractionTarget::Entity(entity, _)) = state.selected else {
         return;
@@ -78,24 +56,22 @@ pub fn handle_upgrading_input(
         return;
     }
 
-    let Ok((mut building, mut sprite)) = buildings.get_mut(entity) else {
-        return;
-    };
+    // let Ok((mut building, mut sprite)) = buildings.get_mut(entity) else {
+    //     return;
+    // };
 
-    let request = UpgradeRequest {
-        level: building.level,
-    };
+    messages.write(UpgradeMessage { entity });
 
-    if validate_upgrade_request(&request).is_err() {
-        return;
-    }
-
-    building.level += 1;
-
-    // TODO: change town hall radius
-
-    let index = (building.building_type as usize * 3) + building.level as usize;
-    if let Some(atlas) = sprite.texture_atlas.as_mut() {
-        atlas.index = index;
-    }
+    // if validate_upgrade_request(&request).is_err() {
+    //     return;
+    // }
+    //
+    // building.level += 1;
+    //
+    // // TODO: change town hall radius
+    //
+    // let index = (building.building_type as usize * 3) + building.level as usize;
+    // if let Some(atlas) = sprite.texture_atlas.as_mut() {
+    //     atlas.index = index;
+    // }
 }

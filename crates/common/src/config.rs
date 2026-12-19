@@ -4,7 +4,7 @@ use bevy::ecs::resource::Resource;
 use serde::Deserialize;
 
 use crate::settlement::{
-    building::BuildingType,
+    building::components::BuildingType,
     resources::{ResourceType, Resources},
 };
 

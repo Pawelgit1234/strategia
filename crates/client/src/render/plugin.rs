@@ -1,10 +1,14 @@
 use bevy::prelude::*;
+use common::game_set::{GameSet, StartupSet};
 
 use crate::render::{
-    atlas::load_object_atlases, debug::{setup_debug_ui, update_debug_ui}, highlight::{
+    atlas::load_object_atlases,
+    debug::{setup_debug_ui, update_debug_ui},
+    highlight::{
         setup_highlights, update_hover_highlight, update_pressing_highlight,
         update_selection_highlight,
-    }, render::{render_buildings, render_objects, render_village_names, render_world, setup_render},
+    },
+    render::{on_town_hall_created, render_buildings, render_objects, render_world, setup_render},
 };
 
 pub struct RenderPlugin;
@@ -18,9 +22,10 @@ impl Plugin for RenderPlugin {
                 setup_render,
                 setup_debug_ui,
                 setup_highlights,
-            ),
+                render_world,
+            )
+                .in_set(StartupSet::Rendering),
         )
-        .add_systems(PostStartup, render_world)
         .add_systems(
             Update,
             (
@@ -30,8 +35,9 @@ impl Plugin for RenderPlugin {
                 update_pressing_highlight,
                 render_objects,
                 render_buildings,
-                render_village_names
-            ),
-        );
+            )
+                .in_set(GameSet::Rendering),
+        )
+        .add_observer(on_town_hall_created);
     }
 }

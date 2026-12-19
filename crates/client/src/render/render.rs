@@ -1,7 +1,15 @@
-use crate::{controls::building, palette::Palette, render::atlas::ObjectAtlases};
-use bevy::{asset::RenderAssetUsages, prelude::*, render::render_resource::Extent3d, state::commands};
+use crate::{palette::Palette, render::atlas::ObjectAtlases};
+use bevy::{asset::RenderAssetUsages, prelude::*, render::render_resource::Extent3d};
 use common::{
-    config::{BRIGHTNESS_FACTOR, GameConfig, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE}, settlement::{building::{Building, TownHallRadius}, village::{self, Village}}, world::{
+    config::{BRIGHTNESS_FACTOR, GameConfig, OBJECT_SIZE, PERLIN_SCALE, TILE_SIZE},
+    settlement::{
+        building::{
+            components::{Building, TownHallRadius},
+            signals::TownHallCreated,
+        },
+        village::Village,
+    },
+    world::{
         components::{Object, Position},
         world_map::{
             DEEP_WATER, FERTILE_SOIL, FOREST, MEDIUM_WATER, MOUNTAIN, ROCK, SAND, SHALLOW_WATER,
@@ -181,27 +189,20 @@ pub fn render_buildings(
 #[derive(Component)]
 pub struct VillageNameLabel;
 
-pub fn render_village_names(
+pub fn on_town_hall_created(
+    event: On<TownHallCreated>,
     mut commands: Commands,
-    town_halls: Query<(Entity, &Building), Added<TownHallRadius>>,
     villages: Query<&Village>,
 ) {
-    for (entity, building) in &town_halls {
-        let Some(village_entity) = building.village else {
-            continue;
-        };
+    let Ok(village) = villages.get(event.village) else {
+        return;
+    };
 
-        let Ok(village) = villages.get(village_entity) else {
-            continue;
-        };
-
-        commands.entity(entity).with_children(|parent| {
-            parent.spawn((
-                Text2d::new(village.name.clone()),
-                Transform::from_xyz(0.0, 30.0, 1.0), // TODO: make standart for z axis
-                VillageNameLabel,
-            ));
-        });
-
-    }
+    commands.entity(event.entity).with_children(|parent| {
+        parent.spawn((
+            Text2d::new(village.name.clone()),
+            Transform::from_xyz(0.0, 30.0, 1.0), // TODO: make standart for z axis
+            VillageNameLabel,
+        ));
+    });
 }
